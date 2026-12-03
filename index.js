@@ -35,6 +35,7 @@ var map = {
 };
 
 var parseRegExp = /^((-|\+)?(\d+(?:\.\d+)?)) *(kb|mb|gb|tb|pb)$/i;
+var parseNumberRegExp = /^((-|\+)?\d+(?:\.\d+)?)$/;
 
 /**
  * Convert the given value in bytes into a string or parse to string to an integer in bytes.
@@ -153,9 +154,13 @@ function parse(val) {
   var unit = 'b';
 
   if (!results) {
-    // Nothing could be extracted from the given string
-    floatValue = parseInt(val, 10);
-    unit = 'b'
+    // Bare number with no unit → bytes. Do not parseInt-truncate
+    // malformed input like "1.5.2" or "5mb " into a wrong size.
+    results = parseNumberRegExp.exec(val);
+    if (!results) {
+      return null;
+    }
+    floatValue = parseFloat(results[1]);
   } else {
     // Retrieve the value and the unit
     floatValue = parseFloat(results[1]);

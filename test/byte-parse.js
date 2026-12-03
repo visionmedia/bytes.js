@@ -13,6 +13,14 @@ describe('Test byte parse function', function(){
     assert.strictEqual(bytes.parse(function(){}), null);
     assert.strictEqual(bytes.parse({}), null);
     assert.strictEqual(bytes.parse('foobar'), null);
+    // Malformed strings must not be truncated to a leading number
+    assert.strictEqual(bytes.parse('1.5.2'), null);
+    assert.strictEqual(bytes.parse('1e3kb'), null);
+    assert.strictEqual(bytes.parse('1,5kb'), null);
+    assert.strictEqual(bytes.parse('0.1.2'), null);
+    assert.strictEqual(bytes.parse(' 5mb '), null);
+    assert.strictEqual(bytes.parse('5mb '), null);
+    assert.strictEqual(bytes.parse('0x11'), null);
   });
 
   it('Should parse raw number', function(){
@@ -91,7 +99,7 @@ describe('Test byte parse function', function(){
     assert.equal(bytes.parse('0'), 0);
     assert.equal(bytes.parse('-1'), -1);
     assert.equal(bytes.parse('1024'), 1024);
-    assert.equal(bytes.parse('0x11'), 0);
+    assert.equal(bytes.parse('10.5'), 10);
   });
 
   it('Should accept negative values', function(){
@@ -101,7 +109,6 @@ describe('Test byte parse function', function(){
   });
 
   it('Should drop partial bytes', function(){
-    assert.equal(bytes.parse('1.1b'), 1);
     assert.equal(bytes.parse('1.0001kb'), 1024);
   });
 
