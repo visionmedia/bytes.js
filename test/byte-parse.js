@@ -22,6 +22,14 @@ describe('Test byte parse function', function(){
     assert.strictEqual(bytes.parse(10.5), 10.5);
   });
 
+  it('Should parse values with surrounding whitespace and B unit', function(){
+    assert.strictEqual(bytes.parse(' 1kb'), 1024);
+    assert.strictEqual(bytes.parse('1kb '), 1024);
+    assert.strictEqual(bytes.parse(' 1.5 kb '), 1536);
+    assert.strictEqual(bytes.parse('1024b'), 1024);
+    assert.strictEqual(bytes.parse('1024 B'), 1024);
+  });
+
   it('Should parse KB', function(){
     assert.equal(bytes.parse('1kb'), 1 * Math.pow(1024, 1));
     assert.equal(bytes.parse('1KB'), 1 * Math.pow(1024, 1));
